@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traitors Люлин — Онлайн Импостър</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- JOIN SCREEN -->
+  <div id="join-screen" class="join-screen">
+    <div class="join-card">
+      <div class="brand-badge">🕵️ ОНЛАЙН ПАРТИ ИГРА</div>
+      <h1 class="brand-title">Traitors <span class="accent">Люлин</span></h1>
+      <p class="brand-subtitle">Праведни и приятели • Импостър с тайни думи, рундове и анонимно гласуване</p>
+
+      <div id="direct-room-banner" class="direct-room-banner hidden">
+        Покана за стая: <strong id="direct-room-code"></strong>
+      </div>
+
+      <div class="form-group">
+        <label for="player-name-input">Твоето име</label>
+        <input type="text" id="player-name-input" maxlength="20" placeholder="напр. Марто" autocomplete="off" />
+      </div>
+
+      <div id="room-code-group" class="form-group">
+        <label for="room-code-input">Код на стаята (ако влизаш в чужда)</label>
+        <input type="text" id="room-code-input" maxlength="10" placeholder="напр. ABC123" autocomplete="off" />
+      </div>
+
+      <div class="join-actions">
+        <button id="btn-join-room" class="btn btn-primary btn-lg">Влез в стаята</button>
+        <button id="btn-create-room" class="btn btn-secondary btn-lg">Създай нова стая</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="game-screen hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="logo-mini">🕵️ Traitors <span class="accent">Люлин</span></span>
+        <div class="room-pill">
+          <span>Стая: <strong id="header-room-code">------</strong></span>
+          <button id="btn-copy-link" class="btn-icon-text" title="Копирай директния линк">📋 Копирай линк</button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="admin-pin-badge" class="admin-pin-badge hidden" title="ПИН за админ права от друго устройство"></span>
+        <button id="btn-claim-admin" class="btn btn-ghost btn-sm hidden">🔑 Админ</button>
+        <button id="btn-toggle-sound" class="btn btn-ghost btn-sm" title="Звук">🔊</button>
+        <button id="btn-rules" class="btn btn-ghost btn-sm">❓ Правила</button>
+        <button id="btn-leave-room" class="btn btn-ghost btn-sm">🚪 Излез</button>
+      </div>
+    </header>
+
+    <div class="mobile-tabs">
+      <button id="tab-btn-game" class="mobile-tab active">🎮 Игра</button>
+      <button id="tab-btn-chat" class="mobile-tab">💬 Чат <span id="chat-unread-badge" class="unread-badge hidden">0</span></button>
+    </div>
+
+    <div class="main-layout">
+      <!-- LEFT / CENTER: GAME AREA -->
+      <main id="panel-game" class="game-area mobile-active">
+        <!-- SECRET ROLE BANNER -->
+        <section id="role-banner" class="role-banner hidden">
+          <div class="role-info">
+            <div class="role-label" id="role-label">ТВОЯТА РОЛЯ</div>
+            <div class="role-value" id="role-value">---</div>
+            <div class="role-hint" id="role-hint"></div>
+          </div>
+          <button id="btn-toggle-secret" class="btn btn-ghost btn-sm">👁️ Скрий</button>
+        </section>
+
+        <!-- PHASE & TIMER BAR -->
+        <section id="phase-bar" class="phase-bar">
+          <div class="phase-text">
+            <span id="phase-badge" class="phase-badge">Лоби</span>
+            <span id="phase-desc" class="phase-desc">Изчакване на играчи...</span>
+          </div>
+          <div id="timer-box" class="timer-box hidden">
+            <span id="timer-seconds">30</span>с
+          </div>
+        </section>
+
+        <!-- TURN / VOTING / RESULT / GAME OVER ACTION BOX -->
+        <section id="action-box" class="action-box hidden"></section>
+
+        <!-- PLAYERS GRID -->
+        <section class="players-section">
+          <div class="section-header">
+            <h2>Играчи (<span id="players-count">0</span>)</h2>
+            <div class="section-actions" id="host-mini-actions"></div>
+          </div>
+          <div id="players-grid" class="players-grid"></div>
+        </section>
+
+        <!-- LOBBY SETTINGS (HOST ONLY OR READ-ONLY FOR GUESTS) -->
+        <section id="lobby-settings" class="lobby-settings hidden"></section>
+      </main>
+
+      <!-- RIGHT: FREE CHAT -->
+      <aside id="panel-chat" class="chat-panel">
+        <div class="chat-header">
+          <h3>💬 Свободен чат</h3>
+          <span class="chat-hint">Дискусия и закачки</span>
+        </div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input" maxlength="300" placeholder="Напиши съобщение..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary btn-sm">Прати</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rules-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Как се играе Traitors Люлин</h2>
+        <button id="btn-close-rules" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li><strong>Роли:</strong> Всички <strong>Праведни</strong> знаят тайната дума. <strong>Импостърът</strong> не я знае (може да вижда само темата, ако е включено).</li>
+          <li><strong>Рунд с думи:</strong> На всяка игра се избира <strong>случаен играч</strong>, който да започне пръв. Всеки има определено време да напише дума/асоциация, свързана с тайната дума.</li>
+          <li><strong>История:</strong> Под името на всеки играч се виждат думите му от всеки рунд.</li>
+          <li><strong>Тайно гласуване:</strong> След всеки рунд гласувате анонимно. Вижда се само колко гласа има всеки, но не и кой за кого е гласувал.</li>
+          <li><strong>Равенство:</strong> При равенство има балотаж само между играчите с най-много гласове. Ако пак е равно — никой не отпада и започва нов рунд.</li>
+          <li><strong>Край на играта:</strong> Праведните печелят, ако елиминират всички импостъри (с опция „Последен шанс“ импостърът да познае думата). Импостърите печелят, ако останат колкото или повече от Праведните.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
